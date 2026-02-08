@@ -1,12 +1,24 @@
-let moveCounter = 0;
-let elapsedTime = 0;
-let timerInterval = null;
-let matchedCount = 0;
+const gameBoard = document.querySelector(".container");
+const moves = document.querySelector(".moves");
+const timer = document.querySelector(".timer");
+const winner = document.querySelector(".winner");
+const restartButton = document.querySelector(".button");
+const defaultNumberOfPairs = 6;
+
 let gameCards = [];
-let hasFlippedCard = false;
-let lockBoard = false;
-let firstCard = null;
-let secondCard = null;
+
+const game = {
+  gameStarted: false,
+  totalReveals: 0,
+  totalTime: 0,
+  timerInterval: null,
+  firstCard: null,
+  secondCard: null,
+  lockBoard: false,
+  matchedPairs: 0,
+};
+
+const cardFrontImageSrc = "Images/lotus-flower.png";
 
 const availableCards = [
   {
@@ -58,7 +70,6 @@ const availableCards = [
     color: "#76f887",
     matched: false,
   },
-
   {
     name: "frog8",
     image: "Images/frog8.png",
@@ -152,49 +163,115 @@ const availableCards = [
   },
 ];
 
-const cardFrontImageSrc = "Images/lotus-flower.png";
-const gameBoard = document.querySelector(".container");
+function shuffleArray(array) {
+  let currentIndex = array.length;
+  let randomIndex;
 
-function startGame(numberOfPairs) {
-  gameBoard.innerHTML = "";
-  matchedCount = 0;
+  while (currentIndex !== 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
 
-  const shuffleCards = shuffleArray([...availableCards]);
+    [array[currentIndex], array[randomIndex]] = [
+      array[randomIndex],
+      array[currentIndex],
+    ];
+  }
 
-  const selectedCards = shuffleCards.slice(0, numberOfPairs);
-
-  gameCards = shuffleArray([...selectedCards, ...selectedCards]);
-
-  renderGameBoard();
+  return array;
 }
 
-function shuffleArray(array) {
-  return array.sort(() => Math.random() - 0.5);
+function createElement(tag, className, attributes = {}) {
+  const element = document.createElement(tag);
+
+  if (className) {
+    element.className = className;
+  }
+
+  Object.entries(attributes).forEach(([key, value]) => {
+    element[key] = value;
+  });
+
+  return element;
+}
+
+function revealCard(card) {
+  card.classList.add("flipped");
+  game.totalReveals++;
+  moves.textContent = `Reveals: ${game.totalReveals}`;
+}
+
+function startGame() {
+  game.gameStarted = true;
+  game.timerInterval = setInterval(() => {
+    game.totalTime++;
+
+    timer.textContent = `Time: ${game.totalTime} s`;
+  }, 1000);
+}
+
+function flipCard(card) {
+  if (game.lockBoard) return;
+  if (card === game.firstCard) return;
+  if (card.classList.contains("flipped")) return;
+
+  revealCard(card);
+
+  if (!game.gameStarted) {
+    startGame();
+  }
+
+  if (!game.firstCard) {
+    game.firstCard = card;
+    return;
+  }
+
+  game.secondCard = card;
+  checkForMatch();
+}
+
+function endGame() {
+  clearInterval(game.timerInterval);
+  winner.style.display = "block";
+}
+
+function resetBoard() {
+  game.lockBoard = false;
+  game.firstCard = null;
+  game.secondCard = null;
+}
+
+function disableCards() {
+  game.firstCard.removeEventListener("click", flipCard);
+  game.secondCard.removeEventListener("click", flipCard);
+
+  game.matchedPairs++;
+
+  if (game.matchedPairs === gameCards.length / 2) {
+    endGame();
+  }
+
+  resetBoard();
 }
 
 function renderGameBoard() {
   gameCards.forEach((card) => {
-    const cardElement = document.createElement("div");
-    cardElement.className = "flip-card";
+    const cardElement = createElement("div", "flip-card");
+    const cardInner = createElement("div", "flip-card-inner");
+    const cardFront = createElement("div", "flip-card-front");
+    const cardBack = createElement("div", "flip-card-back");
 
-    const cardInner = document.createElement("div");
-    cardInner.className = "flip-card-inner";
     cardInner.dataset.name = card.name;
-
-    const cardFront = document.createElement("div");
-    cardFront.className = "flip-card-front";
-
-    const cardFrontImage = document.createElement("img");
-    cardFrontImage.src = cardFrontImageSrc;
-    cardFrontImage.alt = "Lotus Flower";
-
-    const cardBack = document.createElement("div");
-    cardBack.className = "flip-card-back";
     cardBack.style.backgroundColor = card.color;
 
-    const cardBackImage = document.createElement("img");
-    cardBackImage.src = card.image;
-    cardBackImage.alt = card.alt;
+    const cardFrontImage = createElement("img", null, {
+      src: cardFrontImageSrc,
+      alt: "Lotus Flower",
+    });
+
+    const cardBackImage = createElement("img", null, {
+      src: card.image,
+      alt: card.alt,
+    });
 
     cardFront.appendChild(cardFrontImage);
     cardBack.appendChild(cardBackImage);
@@ -203,33 +280,22 @@ function renderGameBoard() {
     cardElement.appendChild(cardInner);
     gameBoard.appendChild(cardElement);
 
-    cardInner.addEventListener("click", flipCard);
+    cardInner.addEventListener("click", () => flipCard(cardInner));
   });
 }
 
-function flipCard() {
-  if (!timerInterval) startTimer();
-  if (lockBoard) return;
-  if (this.classList.contains("flipped") || this.classList.contains("matched"))
-    return;
-  if (this === firstCard) return;
+function unflipCards() {
+  game.lockBoard = true;
 
-  this.classList.add("flipped");
-
-  incrementMoves();
-
-  if (!hasFlippedCard) {
-    hasFlippedCard = true;
-    firstCard = this;
-    return;
-  }
-
-  secondCard = this;
-  checkForMatch();
+  setTimeout(function () {
+    game.firstCard.classList.remove("flipped");
+    game.secondCard.classList.remove("flipped");
+    resetBoard();
+  }, 1500);
 }
 
 function checkForMatch() {
-  const isMatch = firstCard.dataset.name === secondCard.dataset.name;
+  const isMatch = game.firstCard.dataset.name === game.secondCard.dataset.name;
 
   if (isMatch) {
     disableCards();
@@ -238,108 +304,31 @@ function checkForMatch() {
   }
 }
 
-function disableCards() {
-  firstCard.classList.add("matched");
-  secondCard.classList.add("matched");
+function createGame(numberOfPairs) {
+  gameBoard.replaceChildren();
 
-  firstCard.removeEventListener("click", flipCard);
-  secondCard.removeEventListener("click", flipCard);
+  const shuffleCards = shuffleArray([...availableCards]);
+  const selectedCards = shuffleCards.slice(0, numberOfPairs);
+  gameCards = shuffleArray([...selectedCards, ...selectedCards]);
 
-  matchedCount += 2;
-  if (matchedCount === gameCards.length) {
-    stopTimer();
-    showWinner();
-  }
+  renderGameBoard();
+}
+
+function resetGame() {
+  clearInterval(game.timerInterval);
+
+  game.gameStarted = false;
+  game.totalReveals = 0;
+  game.totalTime = 0;
+  game.matchedPairs = 0;
+
+  moves.textContent = `Reveals: 0`;
+  timer.textContent = `Time: 0 s`;
+  winner.style.display = "none";
 
   resetBoard();
+  createGame(defaultNumberOfPairs);
 }
 
-function unflipCards() {
-  lockBoard = true;
-
-  setTimeout(function () {
-    firstCard.classList.remove("flipped");
-    secondCard.classList.remove("flipped");
-    resetBoard();
-  }, 1500);
-}
-
-function resetBoard() {
-  [hasFlippedCard, lockBoard] = [false, false];
-  [firstCard, secondCard] = [null, null];
-}
-
-function formatTime(totalSeconds) {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = totalSeconds % 60;
-  return `Time: ${mins}min ${secs}s`;
-}
-
-function startTimer() {
-  if (timerInterval) return;
-  timerInterval = setInterval(() => {
-    elapsedTime++;
-    document.querySelector(".timer").textContent = formatTime(elapsedTime);
-  }, 1000);
-}
-
-function stopTimer() {
-  clearInterval(timerInterval);
-  timerInterval = null;
-}
-
-function incrementMoves() {
-  moveCounter++;
-  document.querySelector(".moves").textContent = `Moves: ${moveCounter}`;
-}
-
-function showWinner() {
-  const winnerEl = document.querySelector(".winner");
-  if (!winnerEl) return;
-
-  const movesText =
-    document.querySelector(".moves")?.textContent || `Moves: ${moveCounter}`;
-  const timerText =
-    document.querySelector(".timer")?.textContent || formatTime(elapsedTime);
-
-  const movesEl = winnerEl.querySelector(".winner-moves");
-  const timeEl = winnerEl.querySelector(".winner-time");
-  if (movesEl) movesEl.textContent = movesText;
-  if (timeEl) timeEl.textContent = timerText;
-
-  winnerEl.style.display = "flex";
-}
-
-document.querySelector(".button").addEventListener("click", () => {
-  startGame(6);
-  moveCounter = 0;
-  elapsedTime = 0;
-  document.querySelector(".moves").textContent = "Moves: 0";
-  document.querySelector(".timer").textContent = formatTime(0);
-  const winnerEl = document.querySelector(".winner");
-  if (winnerEl) winnerEl.style.display = "none";
-});
-
-//
-(function wireWinnerNewGame() {
-  const controlsStartBtn = document.querySelector(".controls .button");
-  const newGameBtn = document.getElementById("new-game-btn");
-  if (!newGameBtn) return;
-  newGameBtn.addEventListener("click", () => {
-    const winnerEl = document.querySelector(".winner");
-    if (winnerEl) {
-      winnerEl.hidden = true;
-      winnerEl.style.display = "none";
-    }
-    if (controlsStartBtn) controlsStartBtn.click();
-  });
-})();
-
-document.addEventListener("DOMContentLoaded", () => {
-  const movesEl = document.querySelector(".moves");
-  const timerEl = document.querySelector(".timer");
-  if (movesEl) movesEl.textContent = "Moves: 0";
-  if (timerEl) timerEl.textContent = formatTime(0);
-
-  startGame(6);
-});
+restartButton.addEventListener("click", resetGame);
+createGame(defaultNumberOfPairs);

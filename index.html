@@ -26,7 +26,7 @@
       />
     </h1>
 
-    <h2 class="subtitle">Can you match all the frogs?</h2>
+    <p class="text">Can you match all the frogs?</p>
 
     <div class="game">
       <div class="controls">
@@ -34,37 +34,30 @@
           <img
             src="Images/froggy.png"
             alt="Happy frog icon"
-            class="frog-icon"
-          />
-          <span class="button-text">New Game</span>
+            class="frog-icon" />
+          <span class="button-text">Restart</span>
         </button>
-
+        <div class="winner">
+          <img src="Images/frog.gif" alt="Frog animation" class="frog-icon" />
+          You won!
+          <img src="Images/frog.gif" alt="Frog animation" class="frog-icon" />
+        </div>
         <div class="state">
-          <span class="moves">Moves: 0</span>
-          <span class="timer">Time: 0min 0s</span>
+          <span class="moves">Reveals: 0</span>
+          <span class="timer">Time: 0 s</span>
         </div>
       </div>
 
       <div class="container"></div>
     </div>
-    <div
-      class="winner"
-      role="dialog"
-      aria-live="polite"
-      aria-modal="true"
-      hidden
-    >
-      <div class="winner-card">
-        <h2>YOU WIN!</h2>
-        <img src="Images/frog.gif" alt="Frog animation" class="frog-icon" />
-        <p class="winner-stats">
-          <span class="winner-moves">Moves: 0</span>
-          &nbsp;&middot;&nbsp;
-          <span class="winner-time">Time: 0min 0s</span>
-        </p>
-        <button id="new-game-btn" class="button">New Game</button>
+
+    <footer>
+      <div class="text">
+        <a href="https://www.flaticon.com" title="Flaticon"
+          >Stickers created by Stickers - Flaticon</a
+        >
       </div>
-    </div>
+    </footer>
 
     <script src="script.js"></script>
   </body>

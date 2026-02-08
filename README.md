@@ -22,6 +22,7 @@ In Frog Hunter, players interact with a grid of cards showing frog-themed images
 - The timer starts from when the player clicks their first card
 - The counter shows how many times the player has revealed a card
 
+Display a timer should start from when the player clicks their first card.
 
 The game logic and interactions are designed to be clear, responsive, and easy to understand.
 
@@ -47,7 +48,7 @@ These steps are introduced progressively as the project advances through the spr
 
 ## 📂 Project Structure
 
-/frogsHunter
+/frogHunter
 │── index.html
 │── styles.css
 │── script.js
@@ -62,15 +63,3 @@ This project is developed as a pair-programming exercise, emphasizing collaborat
 
 - **Paloma Cardozo**
 - **Iryna Lopatina**
-
----
-
-## 📌 Project Context & Milestones
-
-The project follows an iterative, sprint-based workflow:
-
-- **Sprint 1:** Frontend fundamentals, card interactions, layout, and animations
-- **Sprint 2:** Backend integration, API usage, and database-driven cards
-- **Sprint 3:** Complete game logic and additional features to enhance gameplay
-
-Each sprint builds on the previous one, taking the project from a simple interactive prototype to a fully playable memory game.
